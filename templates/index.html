@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign Language Recognition</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 2rem; background: #f5f7fb; color: #162033; }
+      .card { max-width: 720px; margin: 0 auto; background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+      button { padding: 0.7rem 1rem; border: none; border-radius: 8px; background: #2563eb; color: white; cursor: pointer; }
+      #preview { max-width: 100%; border-radius: 8px; margin-top: 1rem; display: none; }
+      #result { margin-top: 1rem; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Sign Language Recognition</h1>
+      <p>Upload a hand image to classify it with the trained model.</p>
+      <input id="imageInput" type="file" accept="image/*" />
+      <button onclick="predictImage()">Predict</button>
+      <img id="preview" alt="Uploaded preview" />
+      <div id="result">Waiting for an image…</div>
+    </div>
+
+    <script>
+      const input = document.getElementById('imageInput');
+      const preview = document.getElementById('preview');
+      const result = document.getElementById('result');
+
+      input.addEventListener('change', () => {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          preview.src = event.target.result;
+          preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      });
+
+      async function predictImage() {
+        const file = input.files[0];
+        if (!file) {
+          result.textContent = 'Please choose an image first.';
+          return;
+        }
+        const formData = new FormData();
+        formData.append('image', file);
+        result.textContent = 'Analyzing…';
+        try {
+          const response = await fetch('/api/predict', { method: 'POST', body: formData });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || 'Prediction failed');
+          }
+          result.innerHTML = data.detected
+            ? `Detected: <strong>${data.sign}</strong> (${data.confidence}%)`
+            : 'No hand detected.';
+        } catch (error) {
+          result.textContent = error.message;
+        }
+      }
+    </script>
+  </body>
+</html>

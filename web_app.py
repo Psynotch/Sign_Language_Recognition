@@ -5,9 +5,6 @@ Then visit: http://127.0.0.1:5000
 """
 from __future__ import annotations
 
-import csv
-import itertools
-import math
 import threading
 from pathlib import Path
 
@@ -16,16 +13,13 @@ import mediapipe as mp
 import numpy as np
 from flask import Flask, jsonify, render_template, request
 
-from model import KeyPointClassifier
+from inference_utils import build_classifier, load_labels, preprocess_landmarks
 
 
 BASE_DIR = Path(__file__).resolve().parent
-LABELS_FILE = BASE_DIR / "model" / "keypoint_classifier" / "keypoint_classifier_label.csv"
+app = Flask(__name__, template_folder=str(BASE_DIR / "templates"))
 
-app = Flask(__name__)
-
-with LABELS_FILE.open(encoding="utf-8-sig") as labels_file:
-    LABELS = [row[0] for row in csv.reader(labels_file) if row]
+LABELS = load_labels()
 
 # MediaPipe Hands and the TFLite interpreter are shared resources. Locking keeps
 # predictions reliable when the browser sends a new image before the prior request
@@ -36,17 +30,8 @@ hands = mp.solutions.hands.Hands(
     min_detection_confidence=0.7,
     min_tracking_confidence=0.5,
 )
-classifier = KeyPointClassifier(
-    model_path=str(BASE_DIR / "model" / "keypoint_classifier" / "keypoint_classifier.tflite")
-)
+classifier = build_classifier()
 inference_lock = threading.Lock()
-
-
-def preprocess_landmarks(points: list[list[int]]) -> list[float]:
-    """Match the pairwise-distance preprocessing used by the existing app."""
-    distances = [math.dist(first, second) for first, second in itertools.combinations(points, 2)]
-    scale = max(distances) if distances and max(distances) > 0 else 1.0
-    return [distance / scale for distance in distances]
 
 
 @app.get("/")
