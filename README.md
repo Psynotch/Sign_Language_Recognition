@@ -13,11 +13,11 @@ This repository contains the following contents.
 * Learning data for finger gesture recognition and notebook for learning
 
 # Requirements
-* mediapipe 0.8.1
-* OpenCV 3.4.2 or Later
-* Tensorflow 2.3.0 or Later<br>tf-nightly 2.5.0.dev or later (Only when creating a TFLite for an LSTM model)
-* scikit-learn 0.23.2 or Later (Only if you want to display the confusion matrix) 
-* matplotlib 3.3.2 or Later (Only if you want to display the confusion matrix)
+* python                       3.10
+* opencv-python                4.11.0.86
+* mediapipe                    0.10.14
+* protobuf                     4.25.3
+* tensorflow                   2.12.0
 
 # Demo
 Here's how to run the demo using your webcam.
@@ -94,9 +94,9 @@ Hand sign recognition and finger gesture recognition can add and change training
 
 ### Hand sign recognition training
 #### 1.Learning data collection
-Press "k" to enter the mode to save key points（displayed as 「MODE:Logging Key Point」）<br>
+Press "2" to enter the mode to save key points（displayed as 「MODE:Logging Key Point」）<br>
 <img src="https://user-images.githubusercontent.com/37477845/102235423-aa6cb680-3f35-11eb-8ebd-5d823e211447.jpg" width="60%"><br><br>
-If you press "0" to "9", the key points will be added to "model/keypoint_classifier/keypoint.csv" as shown below.<br>
+If you press "a" to "z", the key points will be added to "model/keypoint_classifier/keypoint.csv" as shown below.<br>
 1st column: Pressed number (used as class ID), 2nd and subsequent columns: Key point coordinates<br>
 <img src="https://user-images.githubusercontent.com/37477845/102345725-28d26280-3fe1-11eb-9eeb-8c938e3f625b.png" width="80%"><br><br>
 The key point coordinates are the ones that have undergone the following preprocessing up to ④.<br>
@@ -116,9 +116,9 @@ The image of the model prepared in "[keypoint_classification.ipynb](keypoint_cla
 
 ### Finger gesture recognition training
 #### 1.Learning data collection
-Press "h" to enter the mode to save the history of fingertip coordinates (displayed as "MODE:Logging Point History").<br>
+Press "1" to enter the mode to save the history of fingertip coordinates (displayed as "MODE:Logging Point History").<br>
 <img src="https://user-images.githubusercontent.com/37477845/102249074-4d78fc80-3f45-11eb-9c1b-3eb975798871.jpg" width="60%"><br><br>
-If you press "0" to "9", the key points will be added to "model/point_history_classifier/point_history.csv" as shown below.<br>
+If you press "a" to "z", the key points will be added to "model/point_history_classifier/point_history.csv" as shown below.<br>
 1st column: Pressed number (used as class ID), 2nd and subsequent columns: Coordinate history<br>
 <img src="https://user-images.githubusercontent.com/37477845/102345850-54ede380-3fe1-11eb-8d04-88e351445898.png" width="80%"><br><br>
 The key point coordinates are the ones that have undergone the following preprocessing up to ④.<br>
